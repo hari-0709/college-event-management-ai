@@ -1,0 +1,17 @@
+GRANT USAGE ON SCHEMA public TO authenticated;
+CREATE TABLE IF NOT EXISTS public.college_events (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES auth.users(id), data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE public.college_events ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Own records" ON public.college_events;
+CREATE POLICY "Own records" ON public.college_events FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.college_events TO authenticated;
+CREATE TABLE IF NOT EXISTS public.saved_events (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES auth.users(id), data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE public.saved_events ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Own records" ON public.saved_events;
+CREATE POLICY "Own records" ON public.saved_events FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.saved_events TO authenticated;
+CREATE TABLE IF NOT EXISTS public.event_registrations (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES auth.users(id), data JSONB NOT NULL, created_at TIMESTAMPTZ DEFAULT now());
+ALTER TABLE public.event_registrations ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Own records" ON public.event_registrations;
+CREATE POLICY "Own records" ON public.event_registrations FOR ALL TO authenticated USING (auth.uid()=user_id) WITH CHECK (auth.uid()=user_id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.event_registrations TO authenticated;
+NOTIFY pgrst, 'reload schema';
